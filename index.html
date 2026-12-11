@@ -188,17 +188,17 @@ function fbHTML(q,a){
    +(ok?'':'<p>正しい答え：<strong>'+esc(corText(q))+'</strong></p>')
    +'<p>'+esc(q.e)+'</p>'+(q.n?'<p class="note">'+esc(q.n)+'</p>':'')+srcHTML(q)+'</div>';
 }
-const tagsHTML=q=>'<div class="qmeta"><span class="tag c">'+esc(catName(q.cat))+'</span>'+(q.cat==='chb'?'<span class="tag y">千葉県独自</span>':'')+'<span class="tag">'+(q.t==='ox'?'○×問題':'4択問題')+'</span></div>';
+const tagsHTML=q=>'<div class="qmeta"><span class="tag c">'+esc(catName(q.cat))+'</span>'+'<span class="tag">'+(q.t==='ox'?'○×問題':'4択問題')+'</span></div>';
 
 /* ---------- ホーム ---------- */
 function fmtDate(t){const d=new Date(t),z=n=>String(n).padStart(2,'0');return (d.getMonth()+1)+'/'+d.getDate()+' '+z(d.getHours())+':'+z(d.getMinutes());}
 function fmtSec(s){return Math.floor(s/60)+'分'+String(s%60).padStart(2,'0')+'秒';}
-function pool(){return D.qs.filter(q=>store.chb||q.cat!=='chb');}
+function pool(){return D.qs;}
 function renderHome(){
   V='home';clearInterval(timer);
-  const wr=Object.keys(store.wrong).filter(id=>D.byId[id]&&(store.chb||D.byId[id].cat!=='chb')).length;
+  const wr=Object.keys(store.wrong).filter(id=>D.byId[id]).length;
   const seen=Object.keys(store.stat).filter(id=>D.byId[id]).length;
-  const catHTML=D.cats.filter(c=>store.chb||c.id!=='chb').map(c=>{
+  const catHTML=D.cats.map(c=>{
     const qs=D.qs.filter(q=>q.cat===c.id);let r=0,t=0;for(const q of qs){const s=store.stat[q.id];if(s){r+=s[0];t+=s[1];}}
     return '<button type="button" class="cat" data-a="cat" data-c="'+c.id+'"><span>'+esc(c.name)+'</span><small>'+qs.length+'問'+(t?'・正答率'+Math.round(r/t*100)+'%':'')+'</small></button>';}).join('');
   const hist=store.hist.slice(0,6).map(h=>'<li><span>'+fmtDate(h.t)+'　'+esc(h.label)+'</span><span>'+h.ok+' / '+h.n+'（'+Math.round(h.ok/h.n*100)+'%）'+(h.sec?'　'+fmtSec(h.sec):'')+'</span></li>').join('');
@@ -206,10 +206,10 @@ function renderHome(){
    '<section class="box"><h2>テストを始める</h2><div class="modes">'
    +'<button type="button" class="mode main" data-a="exam"><b>模擬テスト（'+EXAM_N+'問）</b><span>全分野からランダムに出題。採点は最後にまとめて行います。</span></button>'
    +'<button type="button" class="mode" data-a="review"'+(wr?'':' disabled')+'><b>間違えた問題を復習</b><span>'+(wr?'これまでに間違えた問題 '+wr+'問':'間違えた問題がここに貯まります')+'。1問ごとに解説が出ます。</span></button>'
-   +'</div><label class="optrow"><input type="checkbox" id="incChb"'+(store.chb?' checked':'')+'> 千葉県独自の審判法の問題を含める</label></section>'
+   +'</div></section>'
    +'<section class="box"><h2>分野別に練習</h2><div class="cats">'+catHTML+'</div><p class="mute" style="margin:10px 0 0">1問ごとに正解と解説が出ます。全'+pool().length+'問・これまでに解いた問題 '+seen+'問。</p></section>'
    +(hist?'<section class="box"><h2>これまでの結果</h2><ul class="hist">'+hist+'</ul></section>':'')
-   +'<section class="foot"><p>2004年公式ハンドブックに2026年の改正部分を反映したルールと、日本ソフトテニス連盟審判委員会のワンポイントレッスン、千葉県高体連ソフトテニス専門部の2級審判講習会資料（2021年改定）をもとに、AIが作成した練習問題です。実際の試験の問題や合格基準とは異なります。</p><p>講習資料と現行ルールで異なる点は、設問の解説に注記しています。大会での判定や指導では、公式ルールブックと審判委員・レフェリーの判断に従ってください。</p></section>';
+   +'<section class="foot"><p>2004年公式ハンドブックに2026年の改正部分を反映したルールと、日本ソフトテニス連盟審判委員会のワンポイントレッスン、2級審判講習会の資料（2021年改定）をもとに、AIが作成した練習問題です。実際の試験の問題や合格基準とは異なります。</p><p>講習資料と現行ルールで異なる点は、設問の解説に注記しています。大会での判定や指導では、公式ルールブックと審判委員・レフェリーの判断に従ってください。</p></section>';
   window.scrollTo(0,0);
 }
 
@@ -284,7 +284,7 @@ function renderResult(ok,sec){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b||!D)return;const a=b.dataset.a;
   if(a==='exam')startSession('exam',examPick(),'模擬テスト');
-  else if(a==='review'){const qs=shuffle(Object.keys(store.wrong).map(id=>D.byId[id]).filter(q=>q&&(store.chb||q.cat!=='chb')));if(qs.length)startSession('review',qs,'間違えた問題の復習');}
+  else if(a==='review'){const qs=shuffle(Object.keys(store.wrong).map(id=>D.byId[id]).filter(q=>q));if(qs.length)startSession('review',qs,'間違えた問題の復習');}
   else if(a==='cat'){const c=b.dataset.c;startSession('cat',shuffle(D.qs.filter(q=>q.cat===c)),'分野別：'+catName(c));}
   else if(a==='pick')pick(b.dataset.v);
   else if(a==='next')go(Math.min(S.i+1,S.qs.length-1));
@@ -302,7 +302,6 @@ document.addEventListener('click',e=>{
     box.dataset.r=id;box.textContent=refLabel(id)+'\n\n'+refText(id);box.hidden=false;
   }
 });
-document.addEventListener('change',e=>{if(e.target.id==='incChb'){store.chb=e.target.checked;save();renderHome();const c=$('#incChb');if(c)c.focus();}});
 document.addEventListener('keydown',e=>{
   if(V!=='quiz'||e.ctrlKey||e.metaKey||e.altKey)return;const q=S.qs[S.i];
   if(e.key==='ArrowRight'&&S.i<S.qs.length-1&&(S.mode==='exam'||S.ans[q.id]!==undefined))go(S.i+1);

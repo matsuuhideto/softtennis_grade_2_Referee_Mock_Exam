@@ -1,5 +1,5 @@
 // 問題やルールのデータを更新したら VERSION を上げると、利用者の端末のキャッシュも更新されます。
-const VERSION = 'st2exam-v1';
+const VERSION = 'st2exam-v2';
 const CORE = ['./', 'index.html', 'questions.json', 'kb.json', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
