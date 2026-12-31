@@ -1,0 +1,16 @@
+{
+  "name": "ソフトテニス2級審判模擬テスト",
+  "short_name": "2級審判テスト",
+  "description": "ソフトテニスの2級審判講習会の内容をもとにした○×・4択の模擬テスト",
+  "lang": "ja",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#17603f",
+  "theme_color": "#17603f",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
